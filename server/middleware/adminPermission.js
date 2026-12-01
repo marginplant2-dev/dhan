@@ -47,6 +47,10 @@ async function resolveAdminFromRequest(req) {
     if (!mongoose.Types.ObjectId.isValid(id)) return null;
     const admin = await Admin.findById(id);
     if (!admin || !admin.isActive) return null;
+    // Masters / Referral Partners are not admins anywhere: they only use
+    // /api/partner-panel. Refusing them here closes every route that resolves
+    // its caller through this function.
+    if (Admin.PARTNER_ROLES.includes(admin.role)) return null;
     return admin;
   }
 
@@ -63,6 +67,7 @@ async function resolveAdminFromRequest(req) {
 
   // First try Admin model (post-migration path).
   const directAdmin = await Admin.findById(id);
+  if (directAdmin && Admin.PARTNER_ROLES.includes(directAdmin.role)) return null;
   if (directAdmin && directAdmin.isActive) return directAdmin;
 
   // Fall back to legacy User-as-admin. Synthesize an Admin-shaped view so

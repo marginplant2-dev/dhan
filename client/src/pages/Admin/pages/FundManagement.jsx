@@ -2021,6 +2021,16 @@ export default FundManagement;
 // to keep all bank-fund-management tabs co-located.
 // =================================================================
 
+// The buy/reset queues approve real money; their routes now require the admin
+// token like every other /api/prop/admin endpoint.
+function adminHeaders(json = false) {
+  const t = localStorage.getItem('dhanfunded-admin-token');
+  return {
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
+    ...(t ? { Authorization: `Bearer ${t}` } : {}),
+  };
+}
+
 function ChallengeBuysPanel({ apiUrl, tabs }) {
   const [rows, setRows] = useState([]);
   const [summary, setSummary] = useState({ pending: 0, approved: 0, rejected: 0, totalApproved: 0, totalPending: 0 });
@@ -2053,7 +2063,7 @@ function ChallengeBuysPanel({ apiUrl, tabs }) {
     setLoading(true);
     try {
       const params = new URLSearchParams({ status: statusFilter, page: String(page), limit: String(PER_PAGE) });
-      const res = await fetch(`${apiUrl}/api/prop/admin/challenge-buys?${params}`);
+      const res = await fetch(`${apiUrl}/api/prop/admin/challenge-buys?${params}`, { headers: adminHeaders() });
       const data = await res.json();
       if (data.success) {
         setRows(data.data.rows || []);
@@ -2074,7 +2084,7 @@ function ChallengeBuysPanel({ apiUrl, tabs }) {
   const handleApprove = async (txId) => {
     if (!window.confirm('Approve this challenge purchase? The challenge will activate for the user.')) return;
     try {
-      const res = await fetch(`${apiUrl}/api/prop/admin/challenge-buys/${txId}/approve`, { method: 'POST' });
+      const res = await fetch(`${apiUrl}/api/prop/admin/challenge-buys/${txId}/approve`, { method: 'POST', headers: adminHeaders() });
       const data = await res.json();
       if (data.success) {
         load();
@@ -2090,7 +2100,7 @@ function ChallengeBuysPanel({ apiUrl, tabs }) {
     try {
       const res = await fetch(`${apiUrl}/api/prop/admin/challenge-buys/${txId}/reject`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminHeaders(true),
         body: JSON.stringify({ reason })
       });
       const data = await res.json();
@@ -2373,7 +2383,7 @@ function ChallengeResetsPanel({ apiUrl, tabs }) {
     setLoading(true);
     try {
       const params = new URLSearchParams({ status: statusFilter });
-      const res = await fetch(`${apiUrl}/api/prop/admin/reset-requests?${params}`);
+      const res = await fetch(`${apiUrl}/api/prop/admin/reset-requests?${params}`, { headers: adminHeaders() });
       const data = await res.json();
       if (data.success) {
         setRows(data.data.rows || []);
@@ -2398,7 +2408,7 @@ function ChallengeResetsPanel({ apiUrl, tabs }) {
     if (!window.confirm('Approve this reset? All positions on the account will be deleted and it restarts fresh (ACTIVE, 0 positions).')) return;
     try {
       const res = await fetch(`${apiUrl}/api/prop/admin/reset-requests/${txId}/approve`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adminId: 'admin' })
+        method: 'POST', headers: adminHeaders(true), body: JSON.stringify({})
       });
       const data = await res.json();
       if (data.success) load(); else alert(`Approval failed: ${data.message || 'unknown error'}`);
@@ -2410,7 +2420,7 @@ function ChallengeResetsPanel({ apiUrl, tabs }) {
     if (reason === null || !reason.trim()) return;
     try {
       const res = await fetch(`${apiUrl}/api/prop/admin/reset-requests/${txId}/reject`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason })
+        method: 'POST', headers: adminHeaders(true), body: JSON.stringify({ reason })
       });
       const data = await res.json();
       if (data.success) load(); else alert(`Rejection failed: ${data.message || 'unknown error'}`);

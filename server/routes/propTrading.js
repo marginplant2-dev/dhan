@@ -2346,7 +2346,7 @@ const challengeApprovalService = require('../services/challengeApproval.service'
 
 // GET /api/prop/admin/challenge-buys — list pending challenge_purchase
 // transactions for admin review.
-router.get('/admin/challenge-buys', async (req, res) => {
+router.get('/admin/challenge-buys', verifyAdminToken, async (req, res) => {
   try {
     const result = await challengeApprovalService.list({
       status: req.query.status,
@@ -2382,9 +2382,9 @@ router.get('/admin/transactions/:txId/proof', verifyAdminToken, async (req, res)
 });
 
 // POST /api/prop/admin/challenge-buys/:txId/approve
-router.post('/admin/challenge-buys/:txId/approve', async (req, res) => {
+router.post('/admin/challenge-buys/:txId/approve', verifyAdminToken, async (req, res) => {
   try {
-    const result = await challengeApprovalService.approveChallengeBuy(req.params.txId, req.body?.adminId || 'admin');
+    const result = await challengeApprovalService.approveChallengeBuy(req.params.txId, (req.admin?.oderId || String(req.admin?._id || '') || 'admin'));
     res.json({ success: true, message: 'Challenge purchase approved', ...result });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -2392,11 +2392,11 @@ router.post('/admin/challenge-buys/:txId/approve', async (req, res) => {
 });
 
 // POST /api/prop/admin/challenge-buys/:txId/reject
-router.post('/admin/challenge-buys/:txId/reject', async (req, res) => {
+router.post('/admin/challenge-buys/:txId/reject', verifyAdminToken, async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (!reason) return res.status(400).json({ success: false, message: 'reason required' });
-    const result = await challengeApprovalService.rejectChallengeBuy(req.params.txId, req.body?.adminId || 'admin', reason);
+    const result = await challengeApprovalService.rejectChallengeBuy(req.params.txId, (req.admin?.oderId || String(req.admin?._id || '') || 'admin'), reason);
     res.json({ success: true, message: 'Challenge purchase rejected', ...result });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -2537,7 +2537,7 @@ router.post('/reset-request', verifyUserToken, async (req, res) => {
 });
 
 // GET /api/prop/admin/reset-requests — admin review queue.
-router.get('/admin/reset-requests', async (req, res) => {
+router.get('/admin/reset-requests', verifyAdminToken, async (req, res) => {
   try {
     const { status = 'pending' } = req.query;
     const filter = { type: 'challenge_reset' };
@@ -2567,7 +2567,7 @@ router.get('/admin/reset-requests', async (req, res) => {
 });
 
 // POST /api/prop/admin/reset-requests/:txId/approve — verify payment + reset account.
-router.post('/admin/reset-requests/:txId/approve', async (req, res) => {
+router.post('/admin/reset-requests/:txId/approve', verifyAdminToken, async (req, res) => {
   try {
     const tx = await Transaction.findById(req.params.txId);
     if (!tx || tx.type !== 'challenge_reset') return res.status(404).json({ success: false, message: 'Reset request not found' });
@@ -2579,7 +2579,7 @@ router.post('/admin/reset-requests/:txId/approve', async (req, res) => {
     await resetChallengeAccountFresh(account, account.challengeId);
 
     tx.status = 'approved';
-    tx.processedBy = req.body?.adminId || 'admin';
+    tx.processedBy = (req.admin?.oderId || String(req.admin?._id || '') || 'admin');
     tx.processedAt = new Date();
     await tx.save();
 
@@ -2588,7 +2588,7 @@ router.post('/admin/reset-requests/:txId/approve', async (req, res) => {
 });
 
 // POST /api/prop/admin/reset-requests/:txId/reject
-router.post('/admin/reset-requests/:txId/reject', async (req, res) => {
+router.post('/admin/reset-requests/:txId/reject', verifyAdminToken, async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (!reason) return res.status(400).json({ success: false, message: 'reason required' });
@@ -2597,7 +2597,7 @@ router.post('/admin/reset-requests/:txId/reject', async (req, res) => {
     if (tx.status !== 'pending') return res.status(400).json({ success: false, message: `Already ${tx.status}` });
     tx.status = 'rejected';
     tx.rejectionReason = reason;
-    tx.processedBy = req.body?.adminId || 'admin';
+    tx.processedBy = (req.admin?.oderId || String(req.admin?._id || '') || 'admin');
     tx.processedAt = new Date();
     await tx.save();
     res.json({ success: true, message: 'Reset request rejected' });
@@ -2607,7 +2607,7 @@ router.post('/admin/reset-requests/:txId/reject', async (req, res) => {
 // GET /api/prop/admin/payouts — list pending prop-payout requests with
 // enriched user + challenge-account info so the admin dashboard can show
 // KYC badge, cooldown status, profit split, etc.
-router.get('/admin/payouts', async (req, res) => {
+router.get('/admin/payouts', verifyAdminToken, async (req, res) => {
   try {
     const { status = 'pending' } = req.query;
     const query = { type: 'withdrawal', 'paymentDetails.kind': 'prop_payout' };
@@ -2660,7 +2660,7 @@ router.get('/admin/payouts', async (req, res) => {
 // Credits User.walletINR (and wallet.balance for immediate trading) with the
 // approved amount and resets the challenge account's walletBalance to
 // initialBalance so the next payout cycle starts fresh.
-router.post('/admin/payouts/:id/approve', async (req, res) => {
+router.post('/admin/payouts/:id/approve', verifyAdminToken, async (req, res) => {
   try {
     const { customAmount, overrideCooldown, overrideGates, adminNote } = req.body || {};
     const tx = await Transaction.findById(req.params.id);
@@ -2831,7 +2831,7 @@ router.post('/admin/payouts/:id/approve', async (req, res) => {
 
 // POST /api/prop/admin/payouts/:id/reject
 // body: { reason }
-router.post('/admin/payouts/:id/reject', async (req, res) => {
+router.post('/admin/payouts/:id/reject', verifyAdminToken, async (req, res) => {
   try {
     const { reason } = req.body || {};
     if (!reason || !String(reason).trim()) {

@@ -87,8 +87,16 @@ const PERMISSION_GROUPS = {
   ],
 };
 
+/** Masters and their Referral Partners: a share of challenge sales, and no
+ *  admin powers at all. They use /api/partner-panel, never /api/admin. */
+const PARTNER_ROLES = ['master', 'referral_partner'];
+const NO_PERMISSIONS = Object.fromEntries(PERMISSION_KEYS.map(k => [k, false]));
+
 /** Default permission presets per role. Applied on admin creation only. */
 const ROLE_PRESETS = {
+  master: NO_PERMISSIONS,
+  referral_partner: NO_PERMISSIONS,
+
   super_admin: Object.fromEntries(PERMISSION_KEYS.map(k => [k, true])),
 
   sub_admin: Object.fromEntries(PERMISSION_KEYS.map(k => [k, (
@@ -149,6 +157,8 @@ const ROLE_PRESETS = {
  */
 const ROLE_INELIGIBLE_PERMISSIONS = {
   super_admin: [],
+  master: PERMISSION_KEYS,
+  referral_partner: PERMISSION_KEYS,
   sub_admin: [
     'admin.createSubAdmin',
     'admin.createBankUser',
@@ -254,9 +264,13 @@ const adminSchema = new mongoose.Schema({
   // Role hierarchy: super_admin > sub_admin > broker  /  bank_user (flat, reports to super_admin)
   role: {
     type: String,
-    enum: ['super_admin', 'sub_admin', 'broker', 'bank_user'],
+    enum: ['super_admin', 'sub_admin', 'broker', 'bank_user', ...PARTNER_ROLES],
     required: true
   },
+
+  // master / referral_partner only: % of each challenge purchase they earn.
+  // A Partner's value is capped at its Master's on write and at compute time.
+  challengeSharePercent: { type: Number, min: 0, max: 100, default: 0 },
 
   // Parent reference for hierarchy
   parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
@@ -388,6 +402,8 @@ adminSchema.statics.generateAdminId = async function(role) {
     case 'sub_admin': prefix = 'AD'; break;
     case 'broker': prefix = 'BR'; break;
     case 'bank_user': prefix = 'BK'; break;
+    case 'master': prefix = 'MS'; break;
+    case 'referral_partner': prefix = 'RP'; break;
     default: prefix = 'XX';
   }
 
@@ -434,6 +450,7 @@ Admin.ROLE_PRESETS = ROLE_PRESETS;
 Admin.ROLE_INELIGIBLE_PERMISSIONS = ROLE_INELIGIBLE_PERMISSIONS;
 Admin.sanitizePermissionsForRole = sanitizePermissionsForRole;
 Admin.normalizePermissions = normalizePermissions;
+Admin.PARTNER_ROLES = PARTNER_ROLES;
 
 module.exports = Admin;
 module.exports.PERMISSION_KEYS = PERMISSION_KEYS;
@@ -442,3 +459,4 @@ module.exports.ROLE_PRESETS = ROLE_PRESETS;
 module.exports.ROLE_INELIGIBLE_PERMISSIONS = ROLE_INELIGIBLE_PERMISSIONS;
 module.exports.sanitizePermissionsForRole = sanitizePermissionsForRole;
 module.exports.normalizePermissions = normalizePermissions;
+module.exports.PARTNER_ROLES = PARTNER_ROLES;

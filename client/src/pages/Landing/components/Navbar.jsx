@@ -18,6 +18,7 @@ const LINKS = [
 const MORE = [
   { label: 'About us', to: '/about' },
   { label: 'Instruments', to: '/instruments' },
+  { label: 'Trading Rules', to: '/trading-rules' },
   { label: 'FAQs', to: '/faqs' },
 ];
 

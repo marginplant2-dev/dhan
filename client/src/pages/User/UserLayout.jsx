@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LuHouse, LuTrendingUp, LuClipboardList, LuWallet, LuSparkles,
+  LuHouse, LuTrendingUp, LuClipboardList, LuWallet,
   LuBriefcase, LuBell, LuSun, LuMoon,
   LuX, LuChartColumn, LuZap, LuUser,
   LuCircleUser, LuLogOut, LuEllipsisVertical, LuMenu,
   LuTrophy, LuShare2, LuAward,
   // top-bar section icons — one distinct glyph per destination
-  LuLayoutDashboard, LuBadgeCheck, LuHandshake, LuHeadset, LuUserCog, LuReceipt
+  LuLayoutDashboard, LuBadgeCheck, LuHandshake, LuHeadset, LuUserCog, LuReceipt, LuBookOpen
 } from 'react-icons/lu';
 // Theme-aware logos. File suffix = the ink colour, so pick the opposite of
 // the surface: "-dark" (dark ink) on light mode, "-light" (white ink) on dark.
@@ -128,6 +128,7 @@ function UserLayout({ user, onLogout }) {
     if (p.startsWith('orders')) return 'orders';
     if (p.startsWith('wallet')) return 'wallet';
     if (p.startsWith('billing')) return 'billing';
+    if (p.startsWith('rules')) return 'rules';
     if (p.startsWith('contact')) return 'contact';
     if (p.startsWith('settings')) return 'settings';
     if (p.startsWith('ib')) return 'ib';
@@ -2524,7 +2525,9 @@ function UserLayout({ user, onLogout }) {
     { key: 'my-challenges', label: 'My Challenges', Icon: LuTrophy },
     { key: 'passed-challenges', label: 'Passed', Icon: LuBadgeCheck },
     { key: 'ib', label: 'Referral Partner', Icon: LuHandshake },
-    { key: 'ai-options', label: 'AI Options', Icon: LuSparkles },
+    // AI Options is hidden from the menus on request; /app/ai-options still
+    // resolves for anyone with a direct link. Trading Rules takes its slot.
+    { key: 'rules', label: 'Trading Rules', Icon: LuBookOpen },
     { key: 'contact', label: 'Contact', Icon: LuHeadset },
   ];
 
@@ -3192,15 +3195,15 @@ function UserLayout({ user, onLogout }) {
           </button>
           <button
             type="button"
-            className={`mobi-bnav-item ${activePage === 'ai-options' ? 'mobi-active' : ''}`}
+            className={`mobi-bnav-item ${activePage === 'rules' ? 'mobi-active' : ''}`}
             onClick={() => {
-              navigateToPage('ai-options');
+              navigateToPage('rules');
               setMobileMenuOpen(false);
             }}
           >
             <span className="mobi-bnav-dot" aria-hidden />
-            <span className="mobi-bnav-icon" aria-hidden><LuSparkles size={22} /></span>
-            <span className="mobi-bnav-label">AI Options</span>
+            <span className="mobi-bnav-icon" aria-hidden><LuBookOpen size={22} /></span>
+            <span className="mobi-bnav-label">Rules</span>
           </button>
           <button
             type="button"

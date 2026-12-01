@@ -11,5 +11,6 @@ Disallow: /broker-panel/
 Disallow: /app
 Disallow: /app/
 Disallow: /api/
+Disallow: /master
 
 Sitemap: https://dhanfunded.com/sitemap.xml

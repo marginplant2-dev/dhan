@@ -8,6 +8,7 @@ const User = require('../models/User');
 const UserActivityLog = require('../models/UserActivityLog');
 const emailService = require('../services/email.service');
 const emailOtpService = require('../services/emailOtp.service');
+const { referralAssignment } = require('../services/partnerCommission.service');
 
 const router = express.Router();
 
@@ -24,6 +25,53 @@ async function resolveStaffAdminFromAuthHeader(req) {
   if (!admin || admin.isActive === false) return null;
   if (admin.role !== 'sub_admin' && admin.role !== 'broker') return null;
   return admin;
+}
+
+/**
+ * The Admin behind a sign-up link's `ref` (its _id or oderId), or null when it
+ * is unknown or disabled. Blank and non-string refs never reach the DB (the
+ * client sends `ref: null` when it has none).
+ */
+async function resolveReferralAdmin(ref) {
+  if (typeof ref !== 'string') return null;
+  const r = ref.trim();
+  if (!r || r.length > 64) return null;
+  const Admin = require('../models/Admin');
+  const admin = (/^[a-f\d]{24}$/i.test(r) ? await Admin.findById(r) : null) || await Admin.findOne({ oderId: r });
+  return admin && admin.isActive !== false ? admin : null;
+}
+
+/**
+ * Ownership fields for a brand-new user (register and Google sign-up).
+ *  - A Master / Referral Partner link sets only referredByPartner*: it decides
+ *    commission, and the user stays in the platform admin's pool.
+ *  - Any other admin's link sets parentAdmin*, as it always has.
+ *  - On a connected tenant domain the host decides parentAdmin*, never the
+ *    payload; otherwise anyone could post their way into someone else's book.
+ */
+async function signupOwnership(req, ref) {
+  const now = new Date();
+  const out = {
+    parentAdminId: null, parentAdminOderId: null, parentAdminAssignedAt: null,
+    referredByPartnerId: null, referredByPartnerOderId: null, referredByPartnerAt: null,
+  };
+  const admin = await resolveReferralAdmin(ref);
+  const kind = referralAssignment(admin);
+  if (kind === 'partner') {
+    Object.assign(out, { referredByPartnerId: admin._id, referredByPartnerOderId: admin.oderId, referredByPartnerAt: now });
+  } else if (kind === 'parent') {
+    Object.assign(out, { parentAdminId: admin._id, parentAdminOderId: admin.oderId, parentAdminAssignedAt: now });
+  }
+  try {
+    const { tenantForHost } = require('../services/tenantDomain');
+    const hostTenant = await tenantForHost(req.headers.host);
+    if (hostTenant) {
+      Object.assign(out, { parentAdminId: hostTenant._id, parentAdminOderId: hostTenant.oderId, parentAdminAssignedAt: now });
+    }
+  } catch (e) {
+    console.warn('[signup] tenant host lookup failed:', e.message);
+  }
+  return out;
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'BharatFundedTrade-secret-key-2024';
@@ -247,7 +295,7 @@ router.post('/reset-password', async (req, res) => {
 // ============== GOOGLE OAUTH ==============
 router.post('/google', async (req, res) => {
   try {
-    const { credential } = req.body; // Google ID token from frontend
+    const { credential, ref } = req.body; // Google ID token from frontend; ref = stored sign-up link ref or null
     if (!credential) {
       return res.status(400).json({ error: 'Google credential is required' });
     }
@@ -316,12 +364,14 @@ router.post('/google', async (req, res) => {
       user.lockUntil = null;
       await user.save();
     } else {
-      // New user — create account
+      // New user — create account. Only here does a ref attach the user to
+      // someone; an existing account above is never reassigned.
       const userId = await User.generateUserId();
       user = new User({
         oderId: userId,
         name: name || normalizedEmail.split('@')[0],
         email: normalizedEmail,
+        ...(await signupOwnership(req, ref)),
         googleId,
         authProvider: 'google',
         isEmailVerified: true,
@@ -455,35 +505,9 @@ router.post('/register', async (req, res) => {
     // Generate unique 6-digit user ID
     const userId = await User.generateUserId();
     
-    // Get parent admin info if provided (can be _id or oderId)
-    let parentAdminOderId = null;
-    let resolvedParentAdminId = null;
-    if (parentAdminId) {
-      const Admin = require('../models/Admin');
-      // Try to find by _id first, then by oderId
-      let parentAdmin = await Admin.findById(parentAdminId).catch(() => null);
-      if (!parentAdmin) {
-        parentAdmin = await Admin.findOne({ oderId: parentAdminId });
-      }
-      if (parentAdmin) {
-        resolvedParentAdminId = parentAdmin._id;
-        parentAdminOderId = parentAdmin.oderId;
-      }
-    }
-
-    // A signup on a connected tenant domain belongs to that tenant. The host
-    // decides the pool, never the payload — otherwise anyone could post their
-    // way into someone else's book.
-    try {
-      const { tenantForHost } = require('../services/tenantDomain');
-      const hostTenant = await tenantForHost(req.headers.host);
-      if (hostTenant) {
-        resolvedParentAdminId = hostTenant._id;
-        parentAdminOderId = hostTenant.oderId;
-      }
-    } catch (e) {
-      console.warn('[register] tenant host lookup failed:', e.message);
-    }
+    // The sign-up link's ref arrives as `parentAdminId` (an admin _id or
+    // oderId); the tenant host, if any, still decides the pool.
+    const ownership = await signupOwnership(req, parentAdminId);
 
     // Create user
     const user = new User({
@@ -492,9 +516,7 @@ router.post('/register', async (req, res) => {
       email: email.toLowerCase().trim(),
       phone: fullPhone,
       password,
-      parentAdminId: resolvedParentAdminId || null,
-      parentAdminOderId: parentAdminOderId,
-      parentAdminAssignedAt: resolvedParentAdminId ? new Date() : null,
+      ...ownership,
       profile: {
         city: city?.trim() || '',
         state: state?.trim() || '',
@@ -1352,4 +1374,4 @@ router.post('/admin/seed', async (req, res) => {
   }
 });
 
-module.exports = { router, protect, adminOnly };
+module.exports = { router, protect, adminOnly, resolveReferralAdmin, signupOwnership };

@@ -1339,7 +1339,18 @@ function MarketPage() {
   };
 
   // Get selected instrument with live prices
-  const staticSelectedInstrument = allInstruments.find(i => i.symbol === selectedSymbol) || allInstruments[0] || { symbol: 'XAUUSD', bid: 0, ask: 0 };
+  // A chart tab can hold a symbol that is in no watchlist category: the default
+  // NIFTY 50 tab on a new or demo account is one. Falling back to
+  // allInstruments[0] priced, charted and would have ordered a DIFFERENT
+  // instrument (BUY/SELL ₹0.00 and a frozen chart under a "NIFTY 50" title).
+  // Keep the symbol; an Indian one gets an NSE category so its Zerodha LTP is
+  // looked up by symbol in getInstrumentWithLivePrice.
+  const staticSelectedInstrument =
+    allInstruments.find(i => i.symbol === selectedSymbol) ||
+    (selectedSymbol
+      ? { symbol: selectedSymbol, ...(isIndianMarketSymbol(selectedSymbol) ? { category: 'nse_index' } : {}) }
+      : null) ||
+    allInstruments[0] || { symbol: 'XAUUSD', bid: 0, ask: 0 };
   const selectedInstrument = getInstrumentWithLivePrice(staticSelectedInstrument) || { symbol: 'XAUUSD', bid: 0, ask: 0, low: 0, high: 0, change: 0 };
 
   // Dynamic font size for order panel price buttons based on text length
@@ -2499,9 +2510,12 @@ function MarketPage() {
   };
 
   // Floating P/L in display currency = sum of row P/L (same formula as table). Not context totalPnL — avoids price-source + FX timing mismatch.
+  // Summed over the SAME scoped list the panel shows. It used `positions` (every
+  // account), so with a challenge selected the header showed a live demo trade's
+  // P&L above "Open Positions (0)".
   const rateHdr = (Number(usdInrRate) || 83) + (Number(usdMarkup) || 0);
   let marketHeaderFloatingPnL = 0;
-  for (const pos of positions) {
+  for (const pos of scopedPositions) {
     if (pos.status === 'closed') continue;
     if (pos.mode === 'binary') continue;
     const raw = calculateProfit(pos);

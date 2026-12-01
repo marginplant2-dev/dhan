@@ -17,6 +17,7 @@ export const sidebarMenu = [
   { id: 'risk-management', label: 'Risk Management', icon: 'shield', path: '/admin/risk-management' },
   { id: 'netting-segment-management', label: 'Netting Segments', icon: 'netting', path: '/admin/netting-segments' },
   { id: 'ib-management', label: 'IB & Coupons', icon: 'users', path: '/admin/ib' },
+  { id: 'master-management', label: 'Masters', icon: 'users', path: '/admin/masters' },
   { id: 'zerodha-connect', label: 'Zerodha Connect', icon: 'radio', path: '/admin/zerodha' },
   { id: 'reports', label: 'Reports & Analytics', icon: 'reports', path: '/admin/reports' },
   { id: 'activity-logs', label: 'Activity Logs', icon: 'activity', path: '/admin/activity-logs' },

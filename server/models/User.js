@@ -119,7 +119,14 @@ const userSchema = new mongoose.Schema({
   // When this user joined its CURRENT owner. null = never moved, so the whole
   // history counts. Revenue readers must honour it via earnsFrom() (§7).
   parentAdminAssignedAt: { type: Date, default: null },
-  
+
+  // Master / Referral Partner who brought this user in (their sign-up link).
+  // Separate from parentAdminId on purpose: the user stays in the platform
+  // admin's pool; this only decides who earns commission on their purchases.
+  referredByPartnerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null, index: true },
+  referredByPartnerOderId: { type: String, default: null },
+  referredByPartnerAt: { type: Date, default: null },
+
   // User Preferences (moved from localStorage to database)
   preferences: {
     displayCurrency: { type: String, enum: ['INR'], default: 'INR' },

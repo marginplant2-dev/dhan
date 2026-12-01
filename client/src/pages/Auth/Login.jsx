@@ -4,6 +4,7 @@ import { LuEye, LuEyeOff } from 'react-icons/lu';
 import AuthShell from './AuthShell';
 import InstallAppButton from '../../components/InstallAppButton';
 import tradingSounds from '../../utils/sounds';
+import { getStoredRef } from '../../utils/referral';
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -32,7 +33,7 @@ function Login({ onLogin }) {
       const res = await fetch(`${API_URL}/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential: response.credential })
+        body: JSON.stringify({ credential: response.credential, ref: getStoredRef() })
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || 'Google login failed'); return; }

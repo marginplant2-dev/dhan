@@ -3,11 +3,15 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { installAuthFetchInterceptor } from './lib/authFetchInterceptor'
+import { captureRefFromUrl } from './utils/referral'
 
 // Attach the admin bearer token to every /api/admin/* request automatically.
 // Needed because the server chokepoint (Phase 2) now requires auth on all
 // admin routes, but many legacy admin pages don't send the header themselves.
 installAuthFetchInterceptor();
+
+// Keep a ?ref= sign-up link so a later Google sign-up still joins its owner.
+captureRefFromUrl();
 
 // Error Boundary to catch React errors
 class ErrorBoundary extends Component {

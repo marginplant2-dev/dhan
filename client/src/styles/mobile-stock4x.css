@@ -106,6 +106,16 @@
     overflow: visible !important;
   }
 
+  /* The trading terminal fills the screen rather than growing with content.
+     It was sized by `flex: 1`, which stopped meaning anything once
+     .main-content became display:block above, so the root shrank to its tab
+     bar and buy/sell strip and the chart (a flex:1 child) got 0px: a blank
+     white chart on every phone. .main-content is fixed with a definite height,
+     so 100% resolves to the space above the bottom nav. */
+  .app.user-layout-shell .main-content > .market-page-root {
+    height: 100%;
+  }
+
   /* Fixed footer: compact status + bottom nav.
      Match the page background exactly (no blur, no tint) so there's no
      visible band above the bottom nav on any page. */

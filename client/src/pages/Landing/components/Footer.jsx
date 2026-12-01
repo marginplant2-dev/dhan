@@ -10,6 +10,7 @@ const COLUMNS = {
     { label: 'Fees by account size', href: '/pricing' },
     { label: 'Tradable indices', href: '/instruments' },
     { label: 'How an evaluation runs', href: '/how-it-works' },
+    { label: 'Trading rules in rupees', href: '/trading-rules' },
   ],
   DhanFunded: [
     { label: 'About DhanFunded', href: '/about' },

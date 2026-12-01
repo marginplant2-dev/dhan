@@ -57,6 +57,12 @@ const PAGES = {
     description:
       'Prop firm challenge fees in rupees, from ₹3,000 for the 2-Step. See 1-Step and Instant Funding prices, account sizes up to ₹25 Lakh and every limit in INR.',
   },
+  '/trading-rules': {
+    crumb: 'Trading Rules',
+    title: 'Prop Firm Trading Rules: Loss Limits & Targets | DhanFunded',
+    description:
+      'DhanFunded trading rules for every programme and account size: daily and overall loss limits, profit targets, minimum days and payouts, shown in rupees.',
+  },
   '/faqs': {
     crumb: 'FAQs',
     title: 'Prop Firm Rules & Payouts Explained: FAQs | DhanFunded',
@@ -116,6 +122,7 @@ const PAGES = {
   '/admin': { title: 'Admin Panel | DhanFunded', description: 'Restricted area.', noindex: true },
   '/subadmin': { title: 'Sub-Admin Panel | DhanFunded', description: 'Restricted area.', noindex: true },
   '/broker': { title: 'Broker Panel | DhanFunded', description: 'Restricted area.', noindex: true },
+  '/master': { title: 'Partner Panel | DhanFunded', description: 'Restricted area.', noindex: true },
 };
 
 // Same page under a second URL (App.jsx mounts the homepage at /landing too).

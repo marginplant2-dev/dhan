@@ -382,6 +382,13 @@ app.use('/api/auth/reset-password', authLimiter);
 app.use('/api/auth/admin/login', adminAuthLimiter);
 app.use('/api/auth/admin/seed', adminAuthLimiter);
 app.use('/api/auth', authRouter);
+// Master / Referral Partner tokens get 403 on every /api/admin/* route. Must
+// sit ahead of every /api/admin router, including the ones mounted before the
+// permission chokepoint below.
+app.use('/api/admin', require('./middleware/denyPartnerRoles'));
+// Master / Referral Partner panel: its own login and a narrow, scoped API.
+app.use('/api/partner-panel/login', adminAuthLimiter);
+app.use('/api/partner-panel', require('./routes/partnerPanel'));
 app.use('/api/admin/email-templates', adminEmailTemplatesRouter);
 
 // Admin-managed FAQ + Blog content. Admin CRUD mounted BEFORE the permission
@@ -449,6 +456,9 @@ app.use('/api/admin/scoped', adminScopedRouter);
 
 // White-label branding + custom domain (feature-flagged inside the router).
 app.use('/api/admin/branding', require('./routes/adminBranding'));
+
+// Masters (super admin only). After the chokepoint, which sets req.admin.
+app.use('/api/admin/masters', require('./routes/adminMasters'));
 
 // Public brand lookup: the end-user app asks "whose site am I on?" on load.
 // Unauthenticated by design — it returns only what a visitor already sees.
@@ -11903,10 +11913,11 @@ app.post('/api/admin/auth/login', async (req, res) => {
     const { email, password } = req.body;
     
     const admin = await Admin.findOne({ email: email.toLowerCase() });
-    if (!admin) {
+    // Masters / Referral Partners sign in at /api/partner-panel/login only.
+    if (!admin || Admin.PARTNER_ROLES.includes(admin.role)) {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
-    
+
     if (!admin.isActive) {
       return res.status(401).json({ success: false, error: 'Account is disabled' });
     }
@@ -12110,7 +12121,9 @@ app.get('/api/admin/hierarchy', async (req, res) => {
       }
     }
     
-    const admins = await Admin.find(query).select('-password').sort({ role: 1, createdAt: -1 });
+    // Masters and Referral Partners are managed on their own page
+    // (/api/admin/masters), not in the operations hierarchy.
+    const admins = await Admin.find({ ...query, role: { $nin: Admin.PARTNER_ROLES } }).select('-password').sort({ role: 1, createdAt: -1 });
     
     // Get user counts for each admin/broker
     const adminData = await Promise.all(admins.map(async (admin) => {

@@ -185,7 +185,15 @@ export default function InstrumentPickerModal({
         });
     });
 
-    return () => ctrl.abort();
+    // An aborted fetch never reaches the finally above, and the next run may
+    // return early (cached tab, "All", a futures-only tab) without touching the
+    // flag. Switching Nifty → BankNifty → Nifty while BankNifty was loading
+    // left "Loading instruments…" up forever with the cached chain hidden under
+    // it. Clear it here; a run that does fetch sets it again.
+    return () => {
+      ctrl.abort();
+      setFetching(false);
+    };
   }, [open, category, activeCategory, cache, apiUrl]);
 
   /* ── Per-index FUTURES fetch (separate segment) + auto-subscribe so the

@@ -17,6 +17,7 @@
 - [Pricing](https://dhanfunded.com/pricing): Fees in rupees for each programme and account size
 - [How it works](https://dhanfunded.com/how-it-works): The evaluation from purchase to payout, step by step
 - [Instruments](https://dhanfunded.com/instruments): NIFTY, BANKNIFTY and SENSEX options, trading hours and what is not allowed
+- [Trading rules](https://dhanfunded.com/trading-rules): Every loss limit, target and payout rule per programme and account size, in rupees
 - [FAQs](https://dhanfunded.com/faqs): Rules, payouts, KYC and resets
 
 ## Company

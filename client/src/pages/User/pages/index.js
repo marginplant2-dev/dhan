@@ -13,3 +13,4 @@ export { default as IBPage } from './IBPage';
 export { default as PassedChallengesPage } from './PassedChallengesPage';
 export { default as SocialsPage } from './SocialsPage';
 export { default as AiOptionsPage } from './AiOptionsPage';
+export { default as RulesPage } from './RulesPage';

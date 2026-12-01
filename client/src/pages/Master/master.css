@@ -1,0 +1,173 @@
+/* Master / Referral Partner panel. Theme tokens from styles/themes.css; every
+   class is scoped under .mp-. --text-muted and raw --success / --danger are
+   too light for text on white (AA), so text uses --text-secondary and the
+   darkened mixes below. */
+
+.mp {
+  --mp-ok: color-mix(in srgb, var(--success) 55%, #000);
+  --mp-bad: color-mix(in srgb, var(--danger) 80%, #000);
+  min-height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.mp :focus-visible { outline: 2px solid var(--gold-2, var(--accent-primary)); outline-offset: 2px; }
+
+/* ── shell ─────────────────────────────────────────────────────────────── */
+.mp-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+.mp-logo { height: 26px; width: auto; display: block; }
+.mp-top > .mp-btn { margin-left: auto; }
+/* Phones: name + badge drop to their own row under logo / log out. */
+.mp-who { order: 3; flex-basis: 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mp-who-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-badge {
+  flex: none; padding: 3px 10px; border-radius: 999px;
+  background: var(--gold-soft); color: var(--accent-primary);
+  font-size: 11px; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+}
+
+.mp-nav {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky; top: 0; z-index: 10;
+}
+.mp-nav a {
+  padding: 8px 12px; border-radius: 8px;
+  color: var(--text-secondary); text-decoration: none;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.mp-nav a:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.mp-nav a.active { background: var(--gold-soft); color: var(--accent-primary); }
+
+.mp-body {
+  max-width: 1100px; margin: 0 auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .mp-top, .mp-nav { padding-left: 24px; padding-right: 24px; }
+  .mp-who { order: 0; flex-basis: auto; margin-left: auto; }
+  .mp-top > .mp-btn { margin-left: 0; }
+  .mp-body { padding: 24px; }
+}
+
+/* ── pieces ────────────────────────────────────────────────────────────── */
+.mp-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+.mp-h2 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+.mp-h3 { font-size: 16px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.mp-note { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+.mp-muted { color: var(--text-secondary); }
+.mp-small { font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.mp-strong { font-weight: 600; }
+.mp-pos { color: var(--mp-ok); }
+.mp-ok { color: var(--mp-ok); font-size: 14px; margin: 0; }
+.mp-error {
+  color: var(--mp-bad); font-size: 14px; margin: 0;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  padding: 10px 12px; border-radius: 10px;
+}
+.mp-empty {
+  margin: 0; padding: 32px 16px; text-align: center;
+  color: var(--text-secondary); font-size: 14px;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-color); border-radius: 14px;
+}
+
+.mp-btn {
+  min-height: 40px; padding: 9px 14px; border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary); color: var(--text-primary);
+  font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.mp-btn:hover:not(:disabled) { background: var(--bg-tertiary); }
+.mp-btn--primary,
+.mp-btn--primary:hover:not(:disabled) { background: var(--gold-grad); color: var(--on-gold, #fff); border-color: transparent; }
+.mp-btn--primary:hover:not(:disabled) { filter: brightness(1.08); }
+.mp-btn:disabled { opacity: .55; cursor: default; }
+
+.mp-input {
+  width: 100%; min-width: 0; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary); color: var(--text-primary);
+  font-size: 16px; /* 16px stops iOS zooming on focus */
+}
+.mp-input[readonly] { background: var(--bg-tertiary); font-size: 14px; }
+
+.mp-copy { display: flex; gap: 8px; }
+.mp-copy .mp-input { flex: 1; }
+
+.mp-pager { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+
+/* ── overview ──────────────────────────────────────────────────────────── */
+.mp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 900px) { .mp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mp-stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.mp-stat { padding: 14px; }
+.mp-stat-value { font-size: clamp(17px, 5vw, 24px); font-weight: 750; margin-top: 6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ── tables ────────────────────────────────────────────────────────────── */
+.mp-table-wrap {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+.mp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mp-table th, .mp-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+.mp-table th { font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); white-space: nowrap; }
+.mp-table tbody tr:last-child td { border-bottom: none; }
+.mp-table .mp-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mp-table .mp-nowrap { white-space: nowrap; }
+
+/* Phones: each row becomes a small card, labelled from data-label. The header
+   stays in the accessibility tree, just off screen. */
+@media (max-width: 719px) {
+  .mp-table, .mp-table tbody { display: block; }
+  .mp-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mp-table tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--border-color); }
+  .mp-table tbody tr:last-child { border-bottom: none; }
+  .mp-table td, .mp-table .mp-num {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 4px 0; border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere;
+  }
+  .mp-table td::before { content: attr(data-label); flex: none; color: var(--text-secondary); font-weight: 500; text-align: left; }
+}
+
+/* ── partners ──────────────────────────────────────────────────────────── */
+.mp-form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .mp-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.mp-form-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.mp-partners { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.mp-partner { display: flex; flex-direction: column; gap: 12px; }
+.mp-partner-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mp-partner-head > div { min-width: 0; }
+
+.mp-pill { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+.mp-pill--on { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--mp-ok); }
+.mp-pill--off { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--mp-bad); }
+
+.mp-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.mp-figs dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
+.mp-figs dd { margin: 2px 0 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.mp-switch { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.mp-switch input { width: 20px; height: 20px; flex: none; accent-color: var(--accent-primary); cursor: pointer; }
+
+.mp-edit summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent-primary); padding: 4px 0; }
+.mp-edit[open] summary { margin-bottom: 10px; }
+.mp-inline { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+.mp-inline .mp-field { flex: 1; }

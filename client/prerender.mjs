@@ -40,7 +40,7 @@ const PORT = 4179;
 // Public, indexable routes only. App/admin routes are disallowed in robots.txt
 // and are behind auth, so prerendering them would be pointless and leak markup.
 const ROUTES = [
-  '/', '/how-it-works', '/challenges', '/instruments', '/pricing', '/faqs',
+  '/', '/how-it-works', '/challenges', '/instruments', '/pricing', '/faqs', '/trading-rules',
   '/about', '/contact-us',
   '/privacy-policy', '/terms', '/refund-policy', '/risk-disclaimer',
 ];

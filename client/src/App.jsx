@@ -46,6 +46,7 @@ const ActivityLogs = lazyNamed(loadAdminPages, 'ActivityLogs');
 const PropTrading = lazyNamed(loadAdminPages, 'PropTrading');
 const TopTraders = lazyNamed(loadAdminPages, 'TopTraders');
 const IBManagement = lazyNamed(loadAdminPages, 'IBManagement');
+const MasterManagement = lazyNamed(loadAdminPages, 'MasterManagement');
 const ContentManagement = lazyNamed(loadAdminPages, 'ContentManagement');
 // Admin Management is off the super-admin panel; AdminsPanel stays in the
 // repo, simply not routed.
@@ -77,6 +78,7 @@ const ContactPage = lazyNamed(loadUserPages, 'ContactPage');
 const IBPage = lazyNamed(loadUserPages, 'IBPage');
 const PassedChallengesPage = lazyNamed(loadUserPages, 'PassedChallengesPage');
 const SocialsPage = lazyNamed(loadUserPages, 'SocialsPage');
+const RulesPage = lazyNamed(loadUserPages, 'RulesPage');
 
 // Legal
 const Terms = lazy(() => import('./pages/Auth/Terms'));
@@ -92,7 +94,16 @@ const PricingPage = lazy(() => import('./pages/Landing/pages/PricingPage'));
 const FAQsPage = lazy(() => import('./pages/Landing/pages/FAQsPage'));
 const LandingContactPage = lazy(() => import('./pages/Landing/pages/ContactPage'));
 const InstrumentsPage = lazy(() => import('./pages/Landing/pages/InstrumentsPage'));
+const TradingRulesPage = lazy(() => import('./pages/Landing/pages/TradingRulesPage'));
 const NotFoundPage = lazy(() => import('./pages/Landing/pages/NotFoundPage'));
+// Master / Referral Partner panel: its own chunk, its own login (/master).
+const loadMasterPages = () => import('./pages/Master');
+const MasterLogin = lazyNamed(loadMasterPages, 'MasterLogin');
+const MasterLayout = lazyNamed(loadMasterPages, 'MasterLayout');
+const MasterOverview = lazyNamed(loadMasterPages, 'Overview');
+const MasterUsers = lazyNamed(loadMasterPages, 'Users');
+const MasterEarnings = lazyNamed(loadMasterPages, 'Earnings');
+const MasterPartners = lazyNamed(loadMasterPages, 'Partners');
 // ResultsPage is retired — the payout ledger had nothing true to show yet.
 // The file stays in the repo; it is simply not routed.
 const ChallengesPage = lazy(() => import('./pages/Landing/pages/ChallengesPage'));
@@ -4726,6 +4737,7 @@ function AppRouter() {
             <Route path="prop-trading/:tab" element={<PropTrading />} />
             <Route path="top-traders" element={<TopTraders />} />
             <Route path="ib" element={<IBManagement />} />
+            <Route path="masters" element={<MasterManagement />} />
             <Route path="ib/:tab" element={<IBManagement />} />
           </Route>
           {PANEL_ROUTES}
@@ -4749,6 +4761,7 @@ function AppRouter() {
         <Route path="/faqs" element={<FAQsPage />} />
         <Route path="/contact-us" element={<LandingContactPage />} />
         <Route path="/instruments" element={<InstrumentsPage />} />
+        <Route path="/trading-rules" element={<TradingRulesPage />} />
         {/* Topic landing pages — each carries its own copy, FAQ schema and
             breadcrumbs; they are not variations of one template. */}
         
@@ -4800,6 +4813,16 @@ function AppRouter() {
           <Route path="ib/:section" element={<IBPage />} />
           <Route path="passed-challenges" element={<PassedChallengesPage />} />
           <Route path="socials" element={<SocialsPage />} />
+          <Route path="rules" element={<RulesPage />} />
+        </Route>
+        {/* Master / Referral Partner panel. A pathless layout route, so the
+            leaf /master (login) and the panel pages never match ambiguously. */}
+        <Route path="/master" element={<MasterLogin />} />
+        <Route element={<MasterLayout />}>
+          <Route path="/master/overview" element={<MasterOverview />} />
+          <Route path="/master/users" element={<MasterUsers />} />
+          <Route path="/master/earnings" element={<MasterEarnings />} />
+          <Route path="/master/partners" element={<MasterPartners />} />
         </Route>
         {/* Unknown URL. This used to render the homepage, which made every
             typo an indexable duplicate of the front page. */}

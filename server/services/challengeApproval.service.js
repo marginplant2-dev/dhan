@@ -6,6 +6,8 @@ const IBCoupon = require('../models/IBCoupon');
 const IB = require('../models/IB');
 const ibCouponService = require('./ibCoupon.service');
 const globalCouponService = require('./globalCoupon.service');
+// Loaded at boot so the PartnerCommission unique index is built before the first approval.
+const partnerCommissionService = require('./partnerCommission.service');
 
 /** Methods that settle themselves. A pending row for one of these means the
  *  buyer opened the checkout and has not paid — there is nothing for an admin
@@ -151,6 +153,15 @@ class ChallengeApprovalService {
     tx.processedBy = adminId ? String(adminId) : 'admin';
     tx.processedAt = new Date();
     await tx.save();
+
+    // Master / Referral Partner commission. One row per transaction (unique
+    // index), and a failure here must never undo or block the approval;
+    // scripts/backfillPartnerCommissions.js rebuilds anything missed.
+    try {
+      await partnerCommissionService.recordForTransaction(tx, account);
+    } catch (e) {
+      console.error('[partnerCommission] tx', String(tx._id), e.message);
+    }
 
     // User-facing: "your account is LIVE" (Email 3). Best-effort — never block.
     try {

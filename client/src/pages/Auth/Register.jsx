@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { LuEye, LuEyeOff } from 'react-icons/lu';
 import AuthShell from './AuthShell';
+import { getStoredRef } from '../../utils/referral';
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -80,7 +81,7 @@ function Register({ onLogin }) {
       const res = await fetch(`${API_URL}/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ credential: response.credential })
+        body: JSON.stringify({ credential: response.credential, ref: getStoredRef() })
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || 'Google sign-up failed'); return; }
@@ -146,7 +147,7 @@ function Register({ onLogin }) {
   }, [handleGoogleResponse]);
 
   useEffect(() => {
-    const ref = searchParams.get('ref');
+    const ref = searchParams.get('ref') || getStoredRef();
     if (ref) { setReferralId(ref); setReferralFromLink(true); }
   }, [searchParams]);
 

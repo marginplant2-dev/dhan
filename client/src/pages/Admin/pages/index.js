@@ -17,6 +17,7 @@ export { default as ActivityLogs } from './ActivityLogs';
 export { default as PropTrading } from './PropTrading';
 export { default as TopTraders } from './TopTraders';
 export { default as IBManagement } from './IBManagement';
+export { default as MasterManagement } from './MasterManagement';
 export { default as ContentManagement } from './ContentManagement';
 // AdminManagement is the retired screen — kept for reference, no longer routed.
 export { default as AdminManagement } from './AdminManagement';
